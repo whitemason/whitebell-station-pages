@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>네뷸라이저 사용법 · Whitebell</title>
+<style>
+  :root { --bg:#f2f2f7; --card:#ffffff; --fg:#1c1c1e; --fg2:#636366; --line:rgba(60,60,67,.12); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000000; --card:#1c1c1e; --fg:#ffffff; --fg2:#aeaeb2; --line:rgba(84,84,88,.48); } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:17px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+         -webkit-text-size-adjust:100%; }
+  main { max-width:720px; margin:0 auto;
+         padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .brand { font-size:13px; font-weight:600; color:var(--fg2); letter-spacing:.02em; margin:4px 4px 6px; }
+  h1 { font-size:28px; line-height:1.2; font-weight:700; margin:0 4px 16px; letter-spacing:-.01em; }
+  .player { background:#000; border-radius:14px; overflow:hidden; aspect-ratio:16/9; }
+  video { display:block; width:100%; height:100%; background:#000; }
+  .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-top:16px; }
+  .card p { margin:0; color:var(--fg2); font-size:15px; }
+  .card p + p { margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Whitebell</div>
+  <h1>네뷸라이저 사용법</h1>
+  <div class="player">
+    <video src="nebulizer.mp4" poster="poster.jpg" controls playsinline preload="metadata"></video>
+  </div>
+  <div class="card">
+    <p>소리를 켜고 보세요. 화면을 가로로 돌리면 크게 볼 수 있어요.</p>
+    <p>사용하다 궁금한 점은 간호사에게 물어봐 주세요.</p>
+  </div>
+</main>
+</body>
+</html>
