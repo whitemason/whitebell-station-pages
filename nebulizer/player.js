@@ -39,21 +39,43 @@
   });
   seek.addEventListener('change', function () { dragging = false; });
 
+  // 크게 보기: 웹 전체화면이 되면 그걸 쓰고, 아이폰처럼 안 되면 화면을 덮는 가짜 전체화면을 써요(같은 막대가 보이게).
+  var rot = document.getElementById('rot'), doc = document;
+  function realFull() { return doc.fullscreenElement || doc.webkitFullscreenElement; }
+  function unlock() { try { screen.orientation.unlock(); } catch (_) {} }
+  function setFull(on) {
+    P.classList.toggle('full', on);
+    if (!on) { P.classList.remove('fake', 'rot'); unlock(); landscape = false; }
+    fs.setAttribute('aria-label', on ? '작게 보기' : '크게 보기');
+    showBar();
+  }
+  function exitFull() {
+    if (realFull()) (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc);
+    setFull(false);
+  }
   fs.addEventListener('click', function (e) {
     e.stopPropagation();
-    var doc = document;
-    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
-      (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc);
-      return;
-    }
+    if (P.classList.contains('full')) { exitFull(); return; }
     var req = P.requestFullscreen || P.webkitRequestFullscreen;
+    function fake() { P.classList.add('fake'); setFull(true); }
     if (req) {
-      Promise.resolve(req.call(P)).then(function () {
-        try { screen.orientation.lock('landscape').catch(function () {}); } catch (_) {}
-      }).catch(function () { if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); });
-    } else if (v.webkitEnterFullscreen) {
-      v.webkitEnterFullscreen();          // 아이폰: 화면 전체 재생(아이폰 기본 플레이어)
-    }
+      try { Promise.resolve(req.call(P)).then(function () { setFull(true); }).catch(fake); } catch (_) { fake(); }
+    } else fake();
+  });
+  function onFsChange() { if (!realFull() && !P.classList.contains('fake')) setFull(false); }
+  doc.addEventListener('fullscreenchange', onFsChange);
+  doc.addEventListener('webkitfullscreenchange', onFsChange);
+
+  // 가로로 돌리기: 기기 방향을 바꿀 수 있으면 그걸 쓰고, 안 되면(아이폰 등) 플레이어를 90도 돌려요. 다시 누르면 세로로.
+  var landscape = false;
+  rot.addEventListener('click', function (e) {
+    e.stopPropagation();
+    landscape = !landscape;
+    function cssRotate() { P.classList.toggle('rot', landscape); showBar(); }
+    if (realFull() && screen.orientation && screen.orientation.lock) {
+      if (!landscape) { unlock(); P.classList.remove('rot'); showBar(); return; }
+      screen.orientation.lock('landscape').then(function () { P.classList.remove('rot'); showBar(); }).catch(cssRotate);
+    } else cssRotate();
   });
   P.addEventListener('mousemove', function () { if (!bar.hidden) showBar(); });
 })();

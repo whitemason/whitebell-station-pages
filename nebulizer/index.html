@@ -26,6 +26,12 @@
   .player { position:relative; background:#000; border-radius:14px; overflow:hidden; aspect-ratio:16/9; color:#fff; user-select:none; -webkit-user-select:none; }
   .player:fullscreen { border-radius:0; aspect-ratio:auto; width:100%; height:100%; }
   .player:-webkit-full-screen { border-radius:0; width:100%; height:100%; }
+  /* 아이폰처럼 웹 전체화면이 안 되는 곳: 화면을 덮는 가짜 전체화면 */
+  .player.fake { position:fixed; inset:0; z-index:10; border-radius:0; aspect-ratio:auto; width:100vw; height:100vh; height:100dvh; }
+  /* 가로로 돌리기(기기 방향을 못 바꿀 때): 플레이어를 90도 돌려서 꽉 채워요 */
+  .player.rot { position:fixed; top:50%; left:50%; width:100vh; width:100dvh; height:100vw; right:auto; bottom:auto; z-index:10; border-radius:0; aspect-ratio:auto;
+                transform:translate(-50%,-50%) rotate(90deg); }
+  .player:not(.full) #rot { display:none; }
   video { display:block; width:100%; height:100%; background:#000; object-fit:contain; }
   .big { position:absolute; left:50%; top:50%; width:68px; height:68px; margin:-34px 0 0 -34px; border:0; border-radius:50%;
          background:rgba(0,0,0,.55); color:#fff; display:grid; place-items:center; cursor:pointer; padding:0; }
@@ -61,12 +67,15 @@
       </button>
       <span class="time" id="time">0:00 / 0:00</span>
       <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="재생 위치">
+      <button class="btn" id="rot" type="button" aria-label="가로로 돌리기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="2"/><path d="M8 5.5a7 7 0 0 1 9 0M17 3v2.5h-2.5"/></svg>
+      </button>
       <button class="btn" id="fs" type="button" aria-label="크게 보기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </button>
     </div>
   </div>
 </main>
-<script src="player.js?v=1"></script>
+<script src="player.js?v=2"></script>
 </body>
 </html>
