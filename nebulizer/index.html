@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>네뷸라이저 사용법 · Whitebell</title>
 <style>
-  :root { --bg:#f2f2f7; --card:#ffffff; --fg:#1c1c1e; --fg2:#636366; --line:rgba(60,60,67,.12); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#000000; --card:#1c1c1e; --fg:#ffffff; --fg2:#aeaeb2; --line:rgba(84,84,88,.48); } }
-  * { box-sizing:border-box; }
+  :root { --bg:#f2f2f7; --fg:#1c1c1e; --fg2:#636366; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000000; --fg:#ffffff; --fg2:#aeaeb2; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; background:var(--bg); color:var(--fg);
          font:17px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
          -webkit-text-size-adjust:100%; }
@@ -21,24 +21,52 @@
          padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   .brand { font-size:13px; font-weight:600; color:var(--fg2); letter-spacing:.02em; margin:4px 4px 6px; }
   h1 { font-size:28px; line-height:1.2; font-weight:700; margin:0 4px 16px; letter-spacing:-.01em; }
-  .player { background:#000; border-radius:14px; overflow:hidden; aspect-ratio:16/9; }
-  video { display:block; width:100%; height:100%; background:#000; }
-  .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-top:16px; }
-  .card p { margin:0; color:var(--fg2); font-size:15px; }
-  .card p + p { margin-top:8px; }
+
+  /* 플레이어: 유튜브처럼 아래 막대에 재생·시간·탐색·전체화면(오른쪽 아래) */
+  .player { position:relative; background:#000; border-radius:14px; overflow:hidden; aspect-ratio:16/9; color:#fff; user-select:none; -webkit-user-select:none; }
+  .player:fullscreen { border-radius:0; aspect-ratio:auto; width:100%; height:100%; }
+  .player:-webkit-full-screen { border-radius:0; width:100%; height:100%; }
+  video { display:block; width:100%; height:100%; background:#000; object-fit:contain; }
+  .big { position:absolute; left:50%; top:50%; width:68px; height:68px; margin:-34px 0 0 -34px; border:0; border-radius:50%;
+         background:rgba(0,0,0,.55); color:#fff; display:grid; place-items:center; cursor:pointer; padding:0; }
+  .big svg { width:30px; height:30px; margin-left:4px; }
+  .bar { position:absolute; left:0; right:0; bottom:0; padding:22px 8px 6px; display:flex; align-items:center; gap:4px;
+         background:linear-gradient(transparent, rgba(0,0,0,.65)); transition:opacity .25s; }
+  .player.hide .bar { opacity:0; pointer-events:none; }
+  .btn { width:44px; height:44px; border:0; background:none; color:#fff; display:grid; place-items:center; cursor:pointer; padding:0; flex:none; }
+  .btn svg { width:24px; height:24px; }
+  .time { font-size:13px; font-variant-numeric:tabular-nums; flex:none; min-width:78px; }
+  input[type=range] { flex:1; min-width:0; height:44px; margin:0 6px; background:none; -webkit-appearance:none; appearance:none; cursor:pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:linear-gradient(to right, #fff var(--p,0%), rgba(255,255,255,.35) var(--p,0%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; margin-top:-5px; border-radius:50%; background:#fff; border:0; }
+  input[type=range]::-moz-range-track { height:4px; border-radius:2px; background:rgba(255,255,255,.35); }
+  input[type=range]::-moz-range-progress { height:4px; border-radius:2px; background:#fff; }
+  input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:#fff; border:0; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
   <div class="brand">Whitebell</div>
   <h1>네뷸라이저 사용법</h1>
-  <div class="player">
-    <video src="nebulizer.mp4?v=2" poster="poster.jpg?v=2" controls playsinline preload="metadata"></video>
-  </div>
-  <div class="card">
-    <p>소리를 켜고 보세요. 화면을 가로로 돌리면 크게 볼 수 있어요.</p>
-    <p>사용하다 궁금한 점은 간호사에게 물어봐 주세요.</p>
+  <div class="player" id="player">
+    <video id="v" src="nebulizer.mp4?v=2" poster="poster.jpg?v=2" playsinline preload="metadata"></video>
+    <button class="big" id="big" type="button" aria-label="재생">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <div class="bar" id="bar" hidden>
+      <button class="btn" id="play" type="button" aria-label="재생">
+        <svg id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="i-pause" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+      <span class="time" id="time">0:00 / 0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="재생 위치">
+      <button class="btn" id="fs" type="button" aria-label="크게 보기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+    </div>
   </div>
 </main>
+<script src="player.js?v=1"></script>
 </body>
 </html>
