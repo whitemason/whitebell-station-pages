@@ -58,6 +58,10 @@
     if (P.classList.contains('full')) { exitFull(); return; }
     var req = P.requestFullscreen || P.webkitRequestFullscreen;
     function fake() { P.classList.add('fake'); setFull(true); }
+    // 아이폰: 웹 전체화면이 없어서 사파리 위아래 막대가 남아요 → 아이폰 기본 영상 플레이어로 전체화면(막대 없음)
+    if (!req && v.webkitEnterFullscreen) {
+      try { bar.hidden = false; v.webkitEnterFullscreen(); return; } catch (_) {}
+    }
     if (req) {
       try { Promise.resolve(req.call(P)).then(function () { setFull(true); }).catch(fake); } catch (_) { fake(); }
     } else fake();
